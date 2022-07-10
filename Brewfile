@@ -64,3 +64,4 @@ cask "kitty"
 cask "google-cloud-sdk"
 cask "karabiner-elements"
 cask "signal"
+cask "darktable" # NOTE: Rosetta needed.
