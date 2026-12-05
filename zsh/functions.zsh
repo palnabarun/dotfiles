@@ -1,5 +1,3 @@
-#! /bin/bash
-
 kgsk () {
  kubectl get secret $1 -o json | jq -r ".data.$2" | base64 -d
 }
@@ -36,7 +34,7 @@ db64 () {
 switch_gcp () {
     if [ -z $1 ]; then
         echo "No profile name passed."
-        exit 1
+        return 1
     fi
 
     GCP_CRED_HOME=$HOME/.gcloud_credentials
@@ -44,12 +42,12 @@ switch_gcp () {
 
     if [ ! -f $GCP_CRED_FILE ]; then
         echo "Profile " $1 "not found."
-        exit 1
+        return 1
     fi
 
     if ! gcloud config configurations describe $1; then
         echo "Profie " $1 "not configured in gcloud."
-        exit 1
+        return 1
     fi
 
     export GOOGLE_CREDENTIALS=$GCP_CRED_FILE
@@ -59,7 +57,7 @@ switch_gcp () {
 pss () {
     if [ -z $1 ]; then
         echo "No search string passed"
-        exit 1
+        return 1
     fi
 
     ps -eo pid,user,uid,gid,args | grep -v grep | grep $1
@@ -72,7 +70,7 @@ p () {
 backup-code-settings () {
     if [[ "$(uname)" == "Linux" ]]; then
         echo "Linux not yet supported."
-        exit 1
+        return 1
     fi
 
     cp $HOME/Library/Application\ Support/Code/User/settings.json ${1:-$PROJECT_HOME/dotfiles}/code/settings.json
@@ -81,7 +79,7 @@ backup-code-settings () {
 restore-code-settings () {
     if [[ "$(uname)" == "Linux" ]]; then
         echo "Linux not yet supported."
-        exit 1
+        return 1
     fi
 
     cp ${1:-$PROJECT_HOME/dotfiles}/code/settings.json $HOME/Library/Application\ Support/Code/User/settings.json
