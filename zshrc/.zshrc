@@ -8,13 +8,6 @@ source $HOME/.config/zsh/functions.zsh
 source $HOME/.config/zsh/plugins.zsh
 source $ZSH/oh-my-zsh.sh
 
-# Preferred editor for local and remote sessions
-if [[ -n $SSH_CONNECTION ]]; then
-  export EDITOR='nvim'
-else
-  export EDITOR='nvim'
-fi
-
 # source $HOME/.config/shell/envs.sh
 # source $HOME/.config/shell/funcs.sh
 # source $HOME/.config/shell/aliases.sh
