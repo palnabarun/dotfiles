@@ -10,7 +10,7 @@ alias ds="diff -y --suppress-common-lines"
 alias cat=bat
 
 # Git
-alias grebase="git stash && git rebase && git stash pop"
+alias grebase="git rebase --autostash"
 
 # ViM
 alias vi=nvim
