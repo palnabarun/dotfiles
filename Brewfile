@@ -8,6 +8,9 @@ brew "gnu-sed"
 brew "coreutils"
 brew "moreutils"
 brew "findutils"
+brew "bat"
+brew "ripgrep"
+brew "eza"
 brew "stow"
 brew "gnu-tar"
 brew "gawk"
@@ -27,6 +30,7 @@ cask "visual-studio-code"
 
 # version control
 brew "git"
+brew "git-delta"
 brew "gh"
 brew "svn" # needed for font-source-code-pro cask
 
