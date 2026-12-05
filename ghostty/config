@@ -3,11 +3,11 @@ cursor-style = block
 shell-integration-features = no-cursor
 
 # Theming and display
-theme = "Monokai Soda"
+theme = "Monokai Pro"
 cursor-color = f5b77d
-background = 000000
-selection-background = 464c91
-selection-foreground = ffffff
+# background = 000000
+# selection-background = 464c91
+# selection-foreground = ffffff
 unfocused-split-fill = ffffff
 unfocused-split-opacity = 0.9
 window-colorspace = display-p3
