@@ -13,6 +13,8 @@ brew "gnutls"
 brew "gnu-indent"
 brew "gnu-getopt"
 brew "grep"
+brew "starship"
+brew "fzf"
 
 # http clients
 brew "curl"
