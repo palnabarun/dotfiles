@@ -16,7 +16,7 @@ export WORKON_HOME=$HOME/.envs
 export PROJECT_HOME=$CODE_HOME/palnabarun
 
 if [[ "$(uname)" == "Darwin" ]]; then
-  # needed for pipx
+  # Make commands installed by uv tool install available in the shell.
   export PATH=$PATH:$HOME/.local/bin
 elif [[ "$(uname)" == "Linux" ]]; then
   export PYTHONBINPATH=$HOME/.local/bin

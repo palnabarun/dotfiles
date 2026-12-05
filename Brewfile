@@ -37,6 +37,7 @@ brew "svn" # needed for font-source-code-pro cask
 
 # languages
 brew "python"
+brew "uv"
 brew "rust"
 brew "node"
 
