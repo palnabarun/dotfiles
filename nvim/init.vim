@@ -238,4 +238,4 @@ let g:airline_symbols.readonly = ''
 let g:airline_symbols.linenr = ''
 
 " Set Airline theme
-let g:airline_theme = 'solarized_flood'
+let g:airline_theme = 'dracula'
