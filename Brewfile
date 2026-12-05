@@ -1,8 +1,3 @@
-# Add brew casks
-tap "homebrew/cask"
-tap "homebrew/cask-fonts"
-tap "homebrew/cask-versions"
-
 # Install brew packages
 brew "gnu-sed"
 brew "coreutils"
@@ -37,22 +32,19 @@ brew "git"
 brew "git-delta"
 brew "git-lfs"
 brew "gh"
-brew "svn" # needed for font-source-code-pro cask
 
 # languages
 brew "python"
-brew "python3"
 brew "rust"
 brew "node"
 brew "go"
 
 # gpg related
-brew "gnupg2"
+brew "gnupg"
 brew "pinentry-mac"
 brew "yubikey-personalization"
 brew "hopenpgp-tools"
 brew "ykman"
-brew "pinentry-mac"
 
 # containers/virtualization
 brew "kind"
@@ -91,9 +83,6 @@ cask "zoom"
 cask "karabiner-elements"
 cask "rectangle"
 
-
-# reattach-to-user-namespace
-
 # PKM
 cask "obsidian"
 cask "todoist"
@@ -101,10 +90,10 @@ cask "notion"
 
 # Install other brew GUI packages
 cask "spotify"
-cask "firefox-developer-edition"
+cask "firefox@developer-edition"
 # cask "vscodium" ### DOESN'T HAVE DARWIN ARM64 PACKAGE
 # cask "alacritty" ### DOESN'T SUPPORT APPLE SILICON YET
-cask "google-cloud-sdk"
+cask "gcloud-cli"
 # cask "darktable" ### DOESN'T SUPPORT APPLE SILICON YET
 cask "nordvpn"
 cask "discord"
@@ -114,4 +103,4 @@ cask "font-inconsolata"
 cask "font-fontawesome"
 cask "font-fira-code"
 cask "font-caskaydia-cove-nerd-font"
-cask "font-source-code-pro" # requires svn
+cask "font-source-code-pro"
