@@ -26,6 +26,6 @@ fi
 # VIRTUALENVWRAPPER_PYTHON=$(which python3)
 # source $PYTHONBINPATH/virtualenvwrapper.sh
 
-if [[ "$(uname)" == "Darwin" ]]; then
-  export PATH="/usr/local/opt/coreutils/libexec/gnubin:$PATH"
+if [[ $OSTYPE == darwin* && -n ${HOMEBREW_PREFIX:-} && -d "$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin" ]]; then
+  export PATH="$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin:$PATH"
 fi
