@@ -31,6 +31,7 @@ cask "visual-studio-code"
 # version control
 brew "git"
 brew "git-delta"
+brew "git-lfs"
 brew "gh"
 brew "svn" # needed for font-source-code-pro cask
 
@@ -51,6 +52,7 @@ brew "pinentry-mac"
 # containers/virtualization
 brew "kind"
 brew "lima"
+brew "colima"
 brew "cosign"
 brew "crane"
 cask "docker"
