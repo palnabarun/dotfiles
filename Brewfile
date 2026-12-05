@@ -35,6 +35,7 @@ brew "gh"
 
 # languages
 brew "python"
+brew "uv"
 brew "rust"
 brew "node"
 brew "go"
