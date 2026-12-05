@@ -26,12 +26,6 @@ fi
 brew upgrade
 brew bundle
 
-# Install rust utilities
-cargo install exa
-cargo install bat
-cargo install ripgrep
-cargo install delta
-
 # TODO: (Check if already installed)
 # TODO: Fix this part
 # Setup ZSH and OhMyZSH
