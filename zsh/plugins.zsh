@@ -31,7 +31,7 @@ plugins=(
   brew
   macos
 
-  zsh-z
+  z
   zsh-autosuggestions
   zsh-syntax-highlighting
 )
