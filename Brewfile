@@ -37,7 +37,6 @@ brew "svn" # needed for font-source-code-pro cask
 
 # languages
 brew "python"
-brew "python3"
 brew "rust"
 brew "node"
 
@@ -47,7 +46,6 @@ brew "pinentry-mac"
 brew "yubikey-personalization"
 brew "hopenpgp-tools"
 brew "ykman"
-brew "pinentry-mac"
 
 # containers/virtualization
 brew "kind"
