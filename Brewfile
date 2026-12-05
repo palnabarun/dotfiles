@@ -18,6 +18,9 @@ brew "gnutls"
 brew "gnu-indent"
 brew "gnu-getopt"
 brew "grep"
+brew "cmake"
+brew "starship"
+brew "fzf"
 
 # http clients
 brew "curl"
@@ -27,10 +30,12 @@ brew "httpie"
 # editors
 brew "neovim"
 cask "visual-studio-code"
+cask "goland"
 
 # version control
 brew "git"
 brew "git-delta"
+brew "git-lfs"
 brew "gh"
 brew "svn" # needed for font-source-code-pro cask
 
@@ -39,6 +44,7 @@ brew "python"
 brew "python3"
 brew "rust"
 brew "node"
+brew "go"
 
 # gpg related
 brew "gnupg2"
@@ -51,6 +57,7 @@ brew "pinentry-mac"
 # containers/virtualization
 brew "kind"
 brew "lima"
+brew "colima"
 brew "cosign"
 brew "crane"
 cask "docker"
@@ -90,6 +97,7 @@ cask "rectangle"
 # PKM
 cask "obsidian"
 cask "todoist"
+cask "notion"
 
 # Install other brew GUI packages
 cask "spotify"
@@ -98,6 +106,7 @@ cask "firefox-developer-edition"
 # cask "alacritty" ### DOESN'T SUPPORT APPLE SILICON YET
 cask "google-cloud-sdk"
 # cask "darktable" ### DOESN'T SUPPORT APPLE SILICON YET
+cask "nordvpn"
 cask "discord"
 
 # fonts
