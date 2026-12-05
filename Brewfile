@@ -96,7 +96,7 @@ cask "spotify"
 cask "firefox-developer-edition"
 # cask "vscodium" ### DOESN'T HAVE DARWIN ARM64 PACKAGE
 # cask "alacritty" ### DOESN'T SUPPORT APPLE SILICON YET
-cask "google-cloud-sdk"
+cask "gcloud-cli"
 # cask "darktable" ### DOESN'T SUPPORT APPLE SILICON YET
 cask "discord"
 
