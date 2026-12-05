@@ -59,6 +59,7 @@ brew "mosh"
 brew "tmux"
 cask "iterm2"
 cask "kitty"
+cask "ghostty"
 
 # others
 brew "tree"
