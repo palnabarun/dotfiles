@@ -24,7 +24,7 @@
     ckb = checkout -b
 
 [http]
-	cookiefile = /home/nabarun/.gitcookies
+	cookiefile = ~/.gitcookies
 
 [init]
 	defaultBranch = main
