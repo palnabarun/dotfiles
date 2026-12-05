@@ -142,8 +142,16 @@ nmap <silent> gy <Plug>(coc-type-definition)
 nmap <silent> gi <Plug>(coc-implementation)
 nmap <silent> gr <Plug>(coc-references)
 
-" Use U to show documentation in preview window
+" Use U to show documentation for the word under the cursor.
 nnoremap <silent> U :call <SID>show_documentation()<CR>
+
+function! s:show_documentation() abort
+  if get(g:, 'coc_service_initialized', 0) && CocAction('hasProvider', 'hover')
+    call CocActionAsync('doHover')
+  else
+    normal! K
+  endif
+endfunction
 
 " Remap for rename current word
 nmap <leader>rn <Plug>(coc-rename)
