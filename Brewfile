@@ -94,6 +94,7 @@ cask "firefox-developer-edition"
 # cask "alacritty" ### DOESN'T SUPPORT APPLE SILICON YET
 cask "google-cloud-sdk"
 # cask "darktable" ### DOESN'T SUPPORT APPLE SILICON YET
+cask "discord"
 
 # fonts
 cask "font-inconsolata"
