@@ -12,6 +12,12 @@
 #
 ########################
 
+if [[ $# -ne 1 || -z $1 ]]; then
+  echo "Usage: ${0##*/} <hostname>" >&2
+  exit 1
+fi
+computer_name=$1
+
 # Ask for the administrator password upfront
 sudo -v
 
@@ -33,10 +39,10 @@ defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int
 sudo defaults write "com.apple.speech.recognition.AppleSpeechRecognition.prefs" StartSpeakableItems -bool false
 
 # Set computer name (as done via System Preferences → Sharing)
-sudo scutil --set ComputerName "helios-m1"
-sudo scutil --set HostName "helios-m1"
-sudo scutil --set LocalHostName "helios-m1"
-sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "zeus"
+sudo scutil --set ComputerName "$computer_name"
+sudo scutil --set HostName "$computer_name"
+sudo scutil --set LocalHostName "$computer_name"
+sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "$computer_name"
 
 # Expand save panel by default
 defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
