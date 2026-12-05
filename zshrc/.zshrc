@@ -20,11 +20,9 @@ fi
 # source $HOME/.config/shell/aliases.sh
 # source $HOME/.config/shell/path.sh
 
-HISTCONTROL=ignoreboth
-setopt histappend
-HISTSIZE=10000
-HISTFILESIZE=20000
-export HISTTIMEFORMAT="%y/%m/%d %T "
+HISTSIZE=20000
+SAVEHIST=20000
+setopt APPEND_HISTORY HIST_IGNORE_SPACE HIST_IGNORE_DUPS EXTENDED_HISTORY
 
 bindkey "\e[1;3D" backward-word # ⌥←
 bindkey "\e[1;3C" forward-word # ⌥→
