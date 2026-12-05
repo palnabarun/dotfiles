@@ -33,7 +33,6 @@ brew "git"
 brew "git-delta"
 brew "git-lfs"
 brew "gh"
-brew "svn" # needed for font-source-code-pro cask
 
 # languages
 brew "python"
@@ -106,4 +105,4 @@ cask "font-inconsolata"
 cask "font-fontawesome"
 cask "font-fira-code"
 cask "font-caskaydia-cove-nerd-font"
-cask "font-source-code-pro" # requires svn
+cask "font-source-code-pro"
