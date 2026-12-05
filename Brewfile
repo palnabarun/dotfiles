@@ -1,8 +1,3 @@
-# Add brew casks
-tap "homebrew/cask"
-tap "homebrew/cask-fonts"
-tap "homebrew/cask-versions"
-
 # Install brew packages
 brew "gnu-sed"
 brew "coreutils"
@@ -41,7 +36,7 @@ brew "rust"
 brew "node"
 
 # gpg related
-brew "gnupg2"
+brew "gnupg"
 brew "pinentry-mac"
 brew "yubikey-personalization"
 brew "hopenpgp-tools"
@@ -93,7 +88,7 @@ cask "todoist"
 
 # Install other brew GUI packages
 cask "spotify"
-cask "firefox-developer-edition"
+cask "firefox@developer-edition"
 # cask "vscodium" ### DOESN'T HAVE DARWIN ARM64 PACKAGE
 # cask "alacritty" ### DOESN'T SUPPORT APPLE SILICON YET
 cask "gcloud-cli"
