@@ -8,11 +8,6 @@ source $HOME/.config/zsh/functions.zsh
 source $HOME/.config/zsh/plugins.zsh
 source $ZSH/oh-my-zsh.sh
 
-# source $HOME/.config/shell/envs.sh
-# source $HOME/.config/shell/funcs.sh
-# source $HOME/.config/shell/aliases.sh
-# source $HOME/.config/shell/path.sh
-
 HISTSIZE=20000
 SAVEHIST=20000
 setopt APPEND_HISTORY HIST_IGNORE_SPACE HIST_IGNORE_DUPS EXTENDED_HISTORY

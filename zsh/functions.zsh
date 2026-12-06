@@ -1,5 +1,11 @@
 kgsk () {
- kubectl get secret $1 -o json | jq -r ".data.$2" | base64 -d
+    local secret value
+    secret=$(kubectl get secret "$1" -o json) || return
+    if ! value=$(print -r -- "$secret" | jq -er --arg k "$2" '.data[$k]'); then
+        print -u2 -- "kgsk: key '$2' not found in secret '$1'"
+        return 1
+    fi
+    print -r -- "$value" | base64 -d
 }
 
 mkcd () {
@@ -24,11 +30,11 @@ cdkc () {
 }
 
 eb64 () {
-   echo -n $1 | base64
+    print -rn -- "$1" | base64
 }
 
 db64 () {
-    echo -n $1 | base64 -d
+    print -rn -- "$1" | base64 -d
 }
 
 switch_gcp () {
@@ -68,29 +74,19 @@ p () {
 }
 
 backup-code-settings () {
-    if [[ "$(uname)" == "Linux" ]]; then
-        echo "Linux not yet supported."
-        return 1
-    fi
-
-    cp $HOME/Library/Application\ Support/Code/User/settings.json ${1:-$PROJECT_HOME/dotfiles}/code/settings.json
+    cp $HOME/Library/Application\ Support/Code/User/settings.json ${1:-$DOTFILES}/code/settings.json
 }
 
 restore-code-settings () {
-    if [[ "$(uname)" == "Linux" ]]; then
-        echo "Linux not yet supported."
-        return 1
-    fi
-
-    cp ${1:-$PROJECT_HOME/dotfiles}/code/settings.json $HOME/Library/Application\ Support/Code/User/settings.json
+    cp${1:-$DOTFILES}/code/settings.json $HOME/Library/Application\ Support/Code/User/settings.json
 }
 
 backup-code-extensions () {
-    code --list-extensions > ${1:-$PROJECT_HOME/dotfiles}/code/extensions.txt
+    code --list-extensions > ${1:-$DOTFILES}/code/extensions.txt
 }
 
 restore-code-extensions () {
-    cat ${1:-$PROJECT_HOME/dotfiles}/code/extensions.txt | xargs -L1 code --install-extension
+    cat ${1:-$DOTFILES}/code/extensions.txt | xargs -L1 code --install-extension
 }
 
 # fh - search in your command history and execute selected command
