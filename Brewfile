@@ -13,6 +13,7 @@ brew "gnutls"
 brew "gnu-indent"
 brew "gnu-getopt"
 brew "grep"
+brew "cmake"
 brew "starship"
 brew "fzf"
 
@@ -24,6 +25,7 @@ brew "httpie"
 # editors
 brew "neovim"
 cask "visual-studio-code"
+cask "goland"
 
 # version control
 brew "git"
@@ -36,6 +38,7 @@ brew "python"
 brew "uv"
 brew "rust"
 brew "node"
+brew "go"
 
 # gpg related
 brew "gnupg"
@@ -88,6 +91,7 @@ cask "rectangle"
 # PKM
 cask "obsidian"
 cask "todoist"
+cask "notion"
 
 # Install other brew GUI packages
 cask "spotify"
@@ -96,6 +100,7 @@ cask "firefox@developer-edition"
 # cask "alacritty" ### DOESN'T SUPPORT APPLE SILICON YET
 cask "gcloud-cli"
 # cask "darktable" ### DOESN'T SUPPORT APPLE SILICON YET
+cask "nordvpn"
 cask "discord"
 
 # fonts
