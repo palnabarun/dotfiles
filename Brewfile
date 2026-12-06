@@ -85,9 +85,6 @@ cask "zoom"
 cask "karabiner-elements"
 cask "rectangle"
 
-
-# reattach-to-user-namespace
-
 # PKM
 cask "obsidian"
 cask "todoist"
