@@ -1,49 +1,98 @@
 # Dotfiles
 
-Personal macOS settings, Homebrew packages, and configuration for zsh, Neovim, tmux, Git, SSH, and terminal apps.
+My Mac setup: Homebrew packages, macOS preferences, and config for zsh, Neovim, tmux, Git, SSH, GnuPG, Ghostty, Starship, Karabiner-Elements, and VS Code. Two scripts set up a new Mac, and [GNU Stow](https://www.gnu.org/software/stow/) links the config into place.
+
+## Contents
+
+| Path | What it holds | Installed to |
+| --- | --- | --- |
+| [`Brewfile`](Brewfile) | CLI tools, apps, and fonts | `brew bundle` |
+| [`macos.sh`](macos.sh) | One-shot setup for a new Mac | run by hand |
+| [`bootstrap.sh`](bootstrap.sh) | Stow links for every package below | run by `macos.sh` |
+| [`defaults.sh`](defaults.sh) | macOS system preferences and hostname | run by hand |
+| [`zshrc/`](zshrc) | `.zshrc` and `.zprofile` (PATH is built once, here) | `~` |
+| [`zsh/`](zsh) | aliases, env vars, functions, Oh My Zsh plugins | `~/.config/zsh` |
+| [`git/`](git) | `.gitconfig` and the work identity | `~` |
+| [`tmux/`](tmux) | `.tmux.conf` | `~` |
+| [`nvim/`](nvim) | `init.vim` | `~/.config/nvim` |
+| [`ghostty/`](ghostty) | terminal config | `~/.config/ghostty` |
+| [`starship/`](starship) | prompt config | `~/.config` |
+| [`karabiner/`](karabiner) | keyboard remapping | `~/.config` |
+| [`ssh/`](ssh) | SSH client config | `~/.ssh` |
+| [`gnupg/`](gnupg) | `gpg.conf` | `~/.gnupg` |
+| [`code/`](code) | VS Code extensions and settings | copied, not linked |
 
 ## Set up a Mac
 
 These steps assume an Apple Silicon Mac.
 
-1. Install the Xcode Command Line Tools, and wait for the installer to finish.
+1. **Install the Xcode Command Line Tools** and wait for the installer to finish.
 
    ```sh
    xcode-select --install
    ```
 
-2. Clone this repo over HTTPS. SSH isn't set up yet, and once the Git config is linked it sends every GitHub URL over SSH.
+2. **Clone this repo over HTTPS.** SSH isn't set up yet, and once the Git config is linked it sends every GitHub URL over SSH.
 
    ```sh
    git clone https://github.com/palnabarun/dotfiles ~/s/palnabarun/dotfiles
    ```
 
-3. Restore your SSH keys into `~/.ssh` (see [SSH and Git identities](#ssh-and-git-identities)). Setup checks SSH access to GitHub and stops if it fails.
+3. **Restore your SSH keys** into `~/.ssh` (see [SSH](#ssh)). Setup checks SSH access to GitHub and stops if it fails.
 
-4. Run setup. In order, it installs Homebrew and the [`Brewfile`](Brewfile) packages, links the dotfiles with GNU Stow, checks SSH access to GitHub, and then installs Oh My Zsh with the two custom plugins referenced in [`zsh/plugins.zsh`](zsh/plugins.zsh), the Neovim plugins, the tmux plugins, and the VS Code extensions and settings.
+4. **Run setup.**
 
    ```sh
    cd ~/s/palnabarun/dotfiles
    ./macos.sh
    ```
 
-   When SSH asks whether to trust `github.com`, answer yes only if the fingerprint matches [GitHub's published SSH key fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). Setup stops at the first failure, and running it again skips the steps that are already done. If Stow reports a conflict, move the named file out of the way and run setup again.
+   It asks for your administrator password first, then, in order:
 
-5. Apply the system preferences, passing the name you want this Mac to use. The script asks for administrator access and uses the same name for macOS and SMB.
+   1. creates `~/s/palnabarun` and `~/s/kubernetes`
+   2. installs Homebrew, trusts the taps declared in the `Brewfile`, lists the packages still to install or upgrade, and installs them
+   3. sets the default Rust toolchain to stable
+   4. adds Homebrew's Docker CLI plugin folder to `~/.docker/config.json`, keeping every other key
+   5. links the dotfiles with Stow
+   6. checks SSH access to GitHub
+   7. installs Oh My Zsh, plus the `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins that [`zsh/plugins.zsh`](zsh/plugins.zsh) enables
+   8. installs the Neovim and tmux plugins
+   9. installs the VS Code extensions and copies in the settings, backing up any existing `settings.json`
+
+   When SSH asks whether to trust `github.com`, answer yes only if the fingerprint matches [GitHub's published SSH key fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
+
+   Setup stops at the first failure and is safe to run again: finished steps are skipped or do nothing. If Stow reports a conflict, move the named file out of the way and run setup again.
+
+5. **Apply the system preferences**, passing the name this Mac should use. The name must be 1 to 63 letters, digits, or hyphens, and can't start or end with a hyphen. It becomes the computer name, hostname, local hostname, and SMB name.
 
    ```sh
    ./defaults.sh yoda
    ```
 
-6. Open Karabiner-Elements and Rectangle, and grant the macOS permissions they request. Don't open Karabiner-Elements before setup has linked its config, or linking stops with a conflict. Sign in to the apps you use.
+   The script asks for your administrator password, then for your login password to set the screen lock to immediate. Log out and back in afterwards to apply the trackpad and keyboard settings.
 
-Setup doesn't upgrade installed packages. Run `brew upgrade` when you want to.
+6. **Open Karabiner-Elements and Rectangle** and grant the macOS permissions they request. Don't open Karabiner-Elements before setup has linked its config, or linking stops with a conflict.
 
-## SSH and Git identities
+7. **Sign in** to the apps you use.
 
-Restore the SSH keys you use on this machine separately. The base Git config supplies the personal identity, and `.gitconfig-work` is included for repositories under `~/s/vmware/` and `~/s/one-tanzu/`.
+## Keep it up to date
 
-To use the `vidar` alias, create `~/.ssh/vidar.conf` with mode `0600` and substitute the actual LAN address for the example hostname.
+- **Packages.** Setup never upgrades installed packages. Run `brew upgrade` when you want to.
+- **New dotfiles.** After adding a file to a package, run `./bootstrap.sh` to relink everything.
+- **VS Code settings.** `settings.json` is copied, not linked, so changes made in VS Code stay on this Mac. Copy the file back into [`code/`](code) to keep them.
+
+## SSH
+
+Keys aren't in this repo, so restore them by hand. [`ssh/config`](ssh/config) offers these to every host, GitHub included:
+
+| Key | Identity |
+| --- | --- |
+| `~/.ssh/palnabarun_ed` | personal |
+| `~/.ssh/vmw_mbp_m1` | work |
+
+Keep the private keys at mode `0600`.
+
+To use the `vidar` alias, create `~/.ssh/vidar.conf` with mode `0600`, using the real LAN address in place of the example hostname.
 
 ```sshconfig
 Host vidar
@@ -53,22 +102,33 @@ Host vidar
 
 Run `ssh -G vidar` to check the resolved hostname and identities without opening a connection.
 
+## Git identities
+
+[`git/.gitconfig`](git/.gitconfig) holds the personal identity. Repositories under `~/s/vmware/` and `~/s/one-tanzu/` also load [`git/.gitconfig-work`](git/.gitconfig-work), which switches the email and signing key and always signs commits.
+
 ## GnuPG and the YubiKey
 
-After renewing the key, import its public key and verify the full fingerprint against your own records. With the YubiKey plugged in, check that GnuPG can see the card and its secret subkeys.
+The signing subkeys live on the YubiKey. Import the public key, then check its full fingerprint against your own records. With the YubiKey plugged in, run:
 
 ```sh
 gpg --card-status
 gpg --list-secret-keys --keyid-format long
 ```
 
-Check that `default-key` in [`gnupg/gpg.conf`](gnupg/gpg.conf) and `user.signingkey` in [`git/.gitconfig`](git/.gitconfig) point to the intended key. Create and verify a signed commit in a temporary repo before relying on automatic commit signing.
+`gpg --card-status` also creates the local stubs for the card's subkeys. The second command should list `ssb>` lines; if it shows only `sec#`, the stubs are missing and signing will fail.
 
-## Verify Go
+Check that `default-key` in [`gnupg/gpg.conf`](gnupg/gpg.conf) and `user.signingkey` in [`git/.gitconfig`](git/.gitconfig) point to the intended key. Before relying on automatic signing (`commit.gpgsign`), create and verify a signed commit in a throwaway repo.
 
-Open a fresh zsh login shell after bootstrapping. On Apple Silicon, the linked `.zprofile` adds Homebrew to PATH, and the zsh environment sets `GOPATH` to `$HOME/go`. Let Go report the current `GOROOT` so the instructions also work after a Homebrew upgrade.
+## Verify the toolchains
+
+Open a new terminal so zsh starts a login shell and reads `.zprofile`, which puts Homebrew, the GNU tools, Rust, and `$GOPATH/bin` on PATH. `GOPATH` is `~/go`. Let Go report `GOROOT` itself, since it moves with every Homebrew upgrade.
 
 ```sh
-command -v go
+command -v go cargo
 go env GOPATH GOROOT
+rustup show active-toolchain
 ```
+
+## License
+
+[Apache 2.0](LICENSE)
