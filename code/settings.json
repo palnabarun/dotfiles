@@ -1,5 +1,5 @@
 {
-    "workbench.colorTheme": "Dracula",
+    "workbench.colorTheme": "Dracula Theme",
     "window.menuBarVisibility": "toggle",
     "editor.fontLigatures": true,
     "files.trimTrailingWhitespace": true,
@@ -9,12 +9,16 @@
     "[html]": {
         "editor.formatOnSave": false
     },
-    "[js]": {
+    "[javascript]": {
         "editor.tabSize": 2
     },
     "eslint.validate": [
         "javascript"
     ],
+    "[yaml]": {
+        "editor.formatOnSave": false,
+        "editor.defaultFormatter": null
+    },
     "editor.formatOnPaste": true,
     "editor.fontFamily": "'CaskaydiaCove Nerd Font', 'Droid Sans Mono', 'monospace', monospace, 'Droid Sans Fallback'",
     "editor.definitionLinkOpensInPeek": true,
@@ -27,6 +31,13 @@
     "[markdown]": {
         "editor.formatOnSave": false,
     },
+    "[dockerfile]": {
+        "editor.formatOnSave": false,
+    },
     "window.zoomLevel": 3,
-    "editor.inlineSuggest.enabled": true
+    "editor.inlineSuggest.enabled": true,
+    "github.copilot.nextEditSuggestions.enabled": true,
+    "docker.extension.enableComposeLanguageServer": false,
+    "claudeCode.preferredLocation": "panel",
+    "csv.enabled": true
 }

@@ -9,7 +9,8 @@
 #
 #   require_clt -> ensure_homebrew -> install_packages -> link_dotfiles
 #     -> verify_github_ssh -> install_oh_my_zsh -> install_zsh_plugins
-#     -> install_neovim_plugins -> install_tmux_plugins -> install_vscode
+#     -> install_neovim_plugins -> install_tmux_plugins
+#     -> install_vscode_extensions -> install_vscode_settings
 #
 # Each step is a function, so tests can source this file and run one step.
 set -euo pipefail
@@ -119,9 +120,26 @@ install_tmux_plugins() {
     "$tpm/bin/install_plugins"
 }
 
-install_vscode() {
-    xargs -L1 code --install-extension < "$repo/code/extensions.txt"
-    cp "$repo/code/settings.json" "$HOME/Library/Application Support/Code/User/settings.json"
+install_vscode_extensions() {
+    local extension
+    while IFS= read -r extension; do
+        code --install-extension "$extension"
+    done < "$repo/code/extensions.txt"
+}
+
+install_vscode_settings() {
+    # The User folder only exists once VS Code has launched, so create it.
+    local user_dir="$HOME/Library/Application Support/Code/User"
+    local settings="$user_dir/settings.json"
+    mkdir -p "$user_dir"
+    if [[ -f $settings ]]; then
+        if cmp -s "$repo/code/settings.json" "$settings"; then
+            echo "VS Code settings are already up to date."
+            return
+        fi
+        cp "$settings" "$settings.bak-$(date +%Y%m%d%H%M%S)"
+    fi
+    cp "$repo/code/settings.json" "$settings"
 }
 
 main() {
@@ -136,7 +154,8 @@ main() {
     install_zsh_plugins
     install_neovim_plugins
     install_tmux_plugins
-    install_vscode
+    install_vscode_extensions
+    install_vscode_settings
 }
 
 if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
