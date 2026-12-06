@@ -7,7 +7,8 @@
 # every https://github.com/ fetch over SSH, so nothing may touch GitHub until
 # verify_github_ssh has passed.
 #
-#   require_clt -> ensure_homebrew -> install_packages -> link_dotfiles
+#   require_clt -> ensure_homebrew -> trust_brewfile_taps -> install_packages
+#     -> ensure_rust_toolchain -> configure_docker_plugins -> link_dotfiles
 #     -> verify_github_ssh -> install_oh_my_zsh -> install_zsh_plugins
 #     -> install_neovim_plugins -> install_tmux_plugins
 #     -> install_vscode_extensions -> install_vscode_settings
@@ -51,8 +52,61 @@ ensure_homebrew() {
     eval "$(/opt/homebrew/bin/brew shellenv)"
 }
 
+trust_brewfile_taps() {
+    # Homebrew refuses to load untrusted third-party taps. Trust exactly the
+    # taps the Brewfile declares, so the Brewfile stays the one reviewed list.
+    local tap
+    while IFS= read -r tap; do
+        brew trust --tap "$tap"
+    done < <(sed -n 's/^tap "\([^"]*\)".*/\1/p' "$repo/Brewfile")
+}
+
+show_pending_packages() {
+    # brew bundle prints one line per package and shows download progress, but
+    # no overall count, so list what it is about to install or upgrade first.
+    # brew bundle check reports these as "→ <Kind> <name> needs to be ..." on
+    # stderr, and exits non-zero when anything is pending.
+    local report pending
+    if report=$(brew bundle check --verbose --file "$repo/Brewfile" 2>&1); then
+        echo "All Brewfile packages are installed and up to date."
+        return
+    fi
+    pending=$(grep '^→' <<<"$report" || true)
+    [[ -n $pending ]] || return 0
+    echo "brew bundle will install or upgrade $(grep -c . <<<"$pending") packages:"
+    sed -e 's/^→ /  /' -e 's/ needs to be installed or updated\.$//' <<<"$pending"
+}
+
 install_packages() {
+    show_pending_packages
     brew bundle --file "$repo/Brewfile"
+}
+
+ensure_rust_toolchain() {
+    # rustup is keg-only, and this bash script doesn't read the zsh PATH setup.
+    "$(brew --prefix rustup)/bin/rustup" default stable
+}
+
+configure_docker_plugins() {
+    # Homebrew's docker-buildx and docker-compose live outside Docker's default
+    # plugin folder. Merge that folder into the user's config and leave every
+    # other key alone: the file holds registry logins, so it isn't in this repo.
+    local config="$HOME/.docker/config.json"
+    local plugins_dir tmp
+    plugins_dir="$(brew --prefix)/lib/docker/cli-plugins"
+    mkdir -p "$HOME/.docker"
+    [[ -f $config ]] || (umask 077 && echo '{}' > "$config")
+    # mktemp creates the file 0600 in the same folder, so the mv is atomic and
+    # never loosens permissions on the config.
+    tmp=$(mktemp "$config.XXXXXX")
+    if ! jq --arg dir "$plugins_dir" '
+        (.cliPluginsExtraDirs // []) as $dirs
+        | .cliPluginsExtraDirs = (if ($dirs | index([$dir])) then $dirs else $dirs + [$dir] end)
+        ' "$config" > "$tmp"; then
+        rm -f "$tmp"
+        fail configure_docker_plugins "could not update $config"
+    fi
+    mv "$tmp" "$config"
 }
 
 link_dotfiles() {
@@ -147,7 +201,10 @@ main() {
     ask_for_sudo
     create_code_dirs
     ensure_homebrew
+    trust_brewfile_taps
     install_packages
+    ensure_rust_toolchain
+    configure_docker_plugins
     link_dotfiles
     verify_github_ssh
     install_oh_my_zsh
