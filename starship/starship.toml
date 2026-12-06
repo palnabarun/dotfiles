@@ -19,18 +19,6 @@ $line_break\
 $character
 """
 
-[username]
-style_user = "white bold"
-style_root = "black bold"
-format = "[$user]($style)"
-disabled = false
-show_always = true
-
-[hostname]
-ssh_only = false
-format =  "@[$hostname](bold red) "
-disabled = false
-
 [battery]
 disabled = true
 full_symbol = "🔋"
@@ -49,14 +37,14 @@ fish_style_pwd_dir_length = 1
 
 [aws]
 format = 'on [$symbol$profile(\($region\))]($style) '
-style = "bold orange"
+style = "bold 208"
 symbol = "☁️ "
 [aws.region_aliases]
 ap-south-1 = "BOM"
 us-east-1 = "VA"
 
 [kubernetes]
-format = 'on [⛵ $context \($namespace\)](dimmed blue) '
+format = 'on [⛵ $context( \($namespace\))](dimmed blue) '
 disabled = false
 [kubernetes.context_aliases]
 "kind-dev" = "dev"
@@ -92,4 +80,4 @@ symbol = " "
 style = "bold dimmed green"
 
 [rust]
-format = "via [⚙️ $version](red bold)"
+format = "via [⚙️ $version](red bold) "
