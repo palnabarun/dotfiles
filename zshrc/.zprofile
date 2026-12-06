@@ -17,6 +17,7 @@ export GOPATH=$HOME/go
 path=(
   $HOMEBREW_PREFIX/opt/{coreutils,findutils,gnu-sed,gnu-tar,grep,gawk,gnu-indent}/libexec/gnubin(N/)
   $HOMEBREW_PREFIX/opt/gnu-getopt/bin(N/)
+  $HOMEBREW_PREFIX/opt/rustup/bin(N/)
   $HOME/.cargo/bin
   $path
   $GOPATH/bin
