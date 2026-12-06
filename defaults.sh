@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env bash
 
 ########################
 #
@@ -8,35 +8,33 @@
 # - https://github.com/rkalis/dotfiles/blob/master/macos/setup.sh
 # - https://github.com/mathiasbynens/dotfiles/blob/master/.macos
 # - https://www.shell-tips.com/mac/defaults/
-# -
 #
 ########################
 
-if [[ $# -ne 1 || -z $1 ]]; then
+set -euo pipefail
+
+usage() {
   echo "Usage: ${0##*/} <hostname>" >&2
+  echo "The hostname must be 1-63 letters, digits or hyphens, and must not start or end with a hyphen." >&2
   exit 1
-fi
+}
+
+# scutil's LocalHostName must be a DNS label, the strictest of the three names
+# set below, so validate against that before asking for sudo or changing anything.
+hostname_pattern='^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
+[[ $# -eq 1 && $1 =~ $hostname_pattern ]] || usage
 computer_name=$1
 
 # Ask for the administrator password upfront
 sudo -v
 
-# Keep-alive: update existing `sudo` time stamp until `.macos` has finished
+# Keep-alive: update the existing sudo timestamp until this script has finished
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 ##### General UI/UX
 
-# Disable the sound effects on boot
-sudo nvram SystemAudioVolume=" "
-
 # Enable Firewall
 sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
-
-# Increase sound quality for Bluetooth headphones/headsets
-defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int 40
-
-# Disable Speech Recognition.
-sudo defaults write "com.apple.speech.recognition.AppleSpeechRecognition.prefs" StartSpeakableItems -bool false
 
 # Set computer name (as done via System Preferences → Sharing)
 sudo scutil --set ComputerName "$computer_name"
@@ -58,7 +56,8 @@ defaults write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
 
 ##### Trackpad
 
-# Enable tap-to-click
+# Enable tap-to-click on the built-in and Bluetooth trackpads
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
 defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
@@ -69,7 +68,7 @@ defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 # Enable keyboard navigation to move focus
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
 
-# Disable press and hold
+# Enable press-and-hold for accented characters
 defaults write -g ApplePressAndHoldEnabled -bool true
 
 # Set key repeat rate
@@ -77,16 +76,18 @@ defaults write -g KeyRepeat -int 1
 
 ##### Screen
 
-# Require password immediately after sleep or screen saver begins
-defaults write com.apple.screensaver askForPassword -int 1
-defaults write com.apple.screensaver askForPasswordDelay -int 0
-
-# Enable subpixel font rendering on non-Apple LCDs
-# Reference: https://github.com/kevinSuttle/macOS-Defaults/issues/17#issuecomment-266633501
-defaults write NSGlobalDomain AppleFontSmoothing -int 1
-
-# Enable HiDPI display modes (requires restart)
-sudo defaults write /Library/Preferences/com.apple.windowserver DisplayResolutionEnabled -bool true
+# Require the password immediately after sleep or screen saver begins. macOS
+# has ignored the old com.apple.screensaver password keys since High Sierra;
+# sysadminctl is the supported way. "-password -" makes it prompt, so the password never
+# lands in argv or shell history. sysadminctl can exit 0 on failure, so check
+# the resulting status explicitly.
+echo "Setting the screen lock to immediate. Enter your login password when asked."
+sysadminctl -screenLock immediate -password -
+screen_lock_status=$(sysadminctl -screenLock status 2>&1)
+if [[ $screen_lock_status != *immediate* ]]; then
+  echo "Screen lock was not set to immediate: $screen_lock_status" >&2
+  exit 1
+fi
 
 ##### Screenshot
 
@@ -109,17 +110,20 @@ defaults write com.apple.finder ShowPathbar -bool true
 defaults write com.apple.finder ShowStatusBar -bool true
 
 # Open Finder at $HOME
-defaults write com.apple.finder NewWindowTarget -string "PfLo" && \
+defaults write com.apple.finder NewWindowTarget -string "PfLo"
 defaults write com.apple.finder NewWindowTargetPath -string "file://${HOME}"
 
 # Avoid creating .DS_Store files on network or USB volumes
 defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 
+# Restart Finder so the settings above apply now
+killall Finder
+
 
 ##### Dock
 
-# Autohide Dock
+# Keep the Dock visible
 defaults write com.apple.dock autohide -bool false
 
 # Disable icon bouncing Dock
@@ -136,3 +140,7 @@ killall Dock
 
 # Prevent Photos from opening automatically when devices are plugged in
 defaults -currentHost write com.apple.ImageCapture disableHotPlug -bool true
+
+
+echo
+echo "Done. Log out and back in to apply the trackpad and keyboard settings."
