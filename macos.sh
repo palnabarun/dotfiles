@@ -1,56 +1,144 @@
-#! /usr/bin/env bash
+#!/usr/bin/env bash
+#
+# Sets up a Mac from this repository. Prerequisites (see README.md): Xcode
+# Command Line Tools, this repo cloned, SSH keys restored into ~/.ssh.
+#
+# Order matters: once link_dotfiles links .gitconfig, its url.insteadOf sends
+# every https://github.com/ fetch over SSH, so nothing may touch GitHub until
+# verify_github_ssh has passed.
+#
+#   require_clt -> ensure_homebrew -> install_packages -> link_dotfiles
+#     -> verify_github_ssh -> install_oh_my_zsh -> install_zsh_plugins
+#     -> install_neovim_plugins -> install_tmux_plugins -> install_vscode
+#
+# Each step is a function, so tests can source this file and run one step.
+set -euo pipefail
 
-# Ask for the administrator password upfront
-sudo -v
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
-# Keep-alive: update existing `sudo` time stamp until `.macos` has finished
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+readonly GITHUB_FINGERPRINTS_URL="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints"
+readonly OH_MY_ZSH_INSTALLER_URL="https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh"
+readonly VIM_PLUG_URL="https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
 
-# create code directory
-mkdir -p ~/s
-mkdir -p ~/s/palnabarun
-mkdir -p ~/s/kubernetes
+fail() {
+    echo "macos.sh: $1 failed: $2" >&2
+    exit 1
+}
 
-# Install xcode
-xcode-select --install
+require_clt() {
+    local developer_dir
+    if developer_dir=$(xcode-select -p 2>/dev/null) && [[ -x "$developer_dir/usr/bin/git" ]]; then
+        return
+    fi
+    fail require_clt "Xcode Command Line Tools not found. Run 'xcode-select --install', wait for it to finish, then run ./macos.sh again."
+}
 
-# Install HomeBrew if not installed else update
-command -v brew
-if [[ $? != 0 ]] ; then
-  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-else
-  brew update
+ask_for_sudo() {
+    sudo -v
+    # Keep the sudo timestamp fresh until this script exits.
+    while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+}
+
+create_code_dirs() {
+    mkdir -p "$HOME/s/palnabarun" "$HOME/s/kubernetes"
+}
+
+ensure_homebrew() {
+    if [[ ! -x /opt/homebrew/bin/brew ]]; then
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+    eval "$(/opt/homebrew/bin/brew shellenv)"
+}
+
+install_packages() {
+    brew bundle --file "$repo/Brewfile"
+}
+
+link_dotfiles() {
+    "$repo/bootstrap.sh"
+}
+
+verify_github_ssh() {
+    local output
+    echo "Checking SSH access to GitHub."
+    echo "If SSH asks whether to trust github.com, compare the fingerprint it shows with:"
+    echo "  $GITHUB_FINGERPRINTS_URL"
+    # GitHub exits 1 even after a successful login because it offers no shell,
+    # so the greeting text is the only reliable success signal.
+    output=$(ssh -T git@github.com "$@" 2>&1) || true
+    if [[ $output != *"successfully authenticated"* ]]; then
+        echo "$output" >&2
+        if [[ $output == *"Host key verification failed"* ]]; then
+            fail verify_github_ssh "github.com's host key was not accepted. Run 'ssh -T git@github.com', answer yes only if the fingerprint matches $GITHUB_FINGERPRINTS_URL, then run ./macos.sh again."
+        fi
+        fail verify_github_ssh "could not authenticate to github.com over SSH. Restore your SSH keys into ~/.ssh, then run ./macos.sh again."
+    fi
+    echo "$output"
+}
+
+install_oh_my_zsh() {
+    local zsh_dir=${ZSH:-$HOME/.oh-my-zsh}
+    if [[ -d $zsh_dir ]]; then
+        echo "Oh My Zsh is already installed in $zsh_dir."
+        return
+    fi
+    local installer
+    installer=$(curl -fsSL "$OH_MY_ZSH_INSTALLER_URL")
+    # --unattended: no chsh and no exec zsh at the end; --keep-zshrc: leave the
+    # linked ~/.zshrc alone.
+    sh -c "$installer" "" --unattended --keep-zshrc
+}
+
+install_zsh_plugins() {
+    local plugins_dir=${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}/plugins
+    local repo_path name
+    for repo_path in zsh-users/zsh-autosuggestions zsh-users/zsh-syntax-highlighting; do
+        name=${repo_path#*/}
+        if [[ -d "$plugins_dir/$name" ]]; then
+            echo "zsh plugin $name is already installed."
+            continue
+        fi
+        git clone "https://github.com/$repo_path" "$plugins_dir/$name"
+    done
+}
+
+install_neovim_plugins() {
+    local plug_vim="$HOME/.config/nvim/autoload/plug.vim"
+    if [[ ! -f $plug_vim ]]; then
+        curl -fLo "$plug_vim" --create-dirs "$VIM_PLUG_URL"
+    fi
+    # On first install, vim-go's `do` hook runs :GoUpdateBinaries.
+    nvim --headless +'PlugInstall --sync' +qa
+}
+
+install_tmux_plugins() {
+    local tpm="$HOME/.tmux/plugins/tpm"
+    if [[ ! -d $tpm ]]; then
+        git clone https://github.com/tmux-plugins/tpm "$tpm"
+    fi
+    "$tpm/bin/install_plugins"
+}
+
+install_vscode() {
+    xargs -L1 code --install-extension < "$repo/code/extensions.txt"
+    cp "$repo/code/settings.json" "$HOME/Library/Application Support/Code/User/settings.json"
+}
+
+main() {
+    require_clt
+    ask_for_sudo
+    create_code_dirs
+    ensure_homebrew
+    install_packages
+    link_dotfiles
+    verify_github_ssh
+    install_oh_my_zsh
+    install_zsh_plugins
+    install_neovim_plugins
+    install_tmux_plugins
+    install_vscode
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+    main
 fi
-
-brew upgrade
-brew bundle
-
-# TODO: (Check if already installed)
-# TODO: Fix this part
-# Setup ZSH and OhMyZSH
-sh -c "$(curl -fsSL https://raw.github.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-# OMZ plugins
-git clone https://github.com/agkozak/zsh-z ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-z
-git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
-git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions
-
-# Install VS Code extensions
-cat code/extensions.txt | xargs -L1 code --install-extension
-cp code/settings.json $HOME/Library/Application\ Support/Code/User/settings.json
-
-# Setup neovim
-# Install plugin manager
-curl -fLo ~/.config/nvim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-# Instll plugin dependencies
-npm update --global npm
-npm install --global yarn
-# Install and setup plugins
-nvim --headless +PlugInstall +qa
-nvim --headless +GoInstallBinaries +qa
-
-# Setup tmux
-# download and initialize tmux plugin manager
-git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
-~/.tmux/plugins/tpm/scripts/install_plugins.sh
