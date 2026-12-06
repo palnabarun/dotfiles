@@ -4,26 +4,40 @@ Personal macOS settings, Homebrew packages, and configuration for zsh, Neovim, t
 
 ## Set up a Mac
 
-Install the Xcode Command Line Tools with `xcode-select --install` if needed, then install Homebrew and follow its instructions to put `brew` on your PATH. [Homebrew installation guide](https://brew.sh/)
+These steps assume an Apple Silicon Mac.
 
-Install Oh My Zsh and the three custom plugins listed in [`zsh/plugins.zsh`](zsh/plugins.zsh) before opening a shell with the linked config. If you're installing Oh My Zsh for the first time, do so before linking the dotfiles, or follow its instructions for preserving an existing `.zshrc`. [Oh My Zsh installation guide](https://github.com/ohmyzsh/ohmyzsh#basic-installation)
+1. Install the Xcode Command Line Tools, and wait for the installer to finish.
 
-From the root of this repo, install the packages and link the dotfiles with GNU Stow. Back up any existing files you want to preserve before resolving Stow conflicts.
+   ```sh
+   xcode-select --install
+   ```
 
-```sh
-brew bundle
-./bootstrap.sh
-```
+2. Clone this repo over HTTPS. SSH isn't set up yet, and once the Git config is linked it sends every GitHub URL over SSH.
 
-[`macos.sh`](macos.sh) contains the additional setup commands for the Oh My Zsh plugins, VS Code extensions and settings, the Neovim plugin manager, and the tmux plugin manager. It also upgrades Homebrew packages. Review the script before running it on an existing setup.
+   ```sh
+   git clone https://github.com/palnabarun/dotfiles ~/s/palnabarun/dotfiles
+   ```
 
-To apply the system preferences, pass the name you want this Mac to use. The script requests administrator access and uses the same name for macOS and SMB.
+3. Restore your SSH keys into `~/.ssh` (see [SSH and Git identities](#ssh-and-git-identities)). Setup checks SSH access to GitHub and stops if it fails.
 
-```sh
-./defaults.sh yoda
-```
+4. Run setup. In order, it installs Homebrew and the [`Brewfile`](Brewfile) packages, links the dotfiles with GNU Stow, checks SSH access to GitHub, and then installs Oh My Zsh with the two custom plugins referenced in [`zsh/plugins.zsh`](zsh/plugins.zsh), the Neovim plugins, the tmux plugins, and the VS Code extensions and settings.
 
-Open Karabiner-Elements and Rectangle and grant the macOS permissions they request. Homebrew Bundle also installs 1Password, Slack, Firefox Developer Edition, and Todoist. Sign in to the apps you use and set up Authy separately if needed.
+   ```sh
+   cd ~/s/palnabarun/dotfiles
+   ./macos.sh
+   ```
+
+   When SSH asks whether to trust `github.com`, answer yes only if the fingerprint matches [GitHub's published SSH key fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints). Setup stops at the first failure, and running it again skips the steps that are already done. If Stow reports a conflict, move the named file out of the way and run setup again.
+
+5. Apply the system preferences, passing the name you want this Mac to use. The script asks for administrator access and uses the same name for macOS and SMB.
+
+   ```sh
+   ./defaults.sh yoda
+   ```
+
+6. Open Karabiner-Elements and Rectangle, and grant the macOS permissions they request. Don't open Karabiner-Elements before setup has linked its config, or linking stops with a conflict. Sign in to the apps you use.
+
+Setup doesn't upgrade installed packages. Run `brew upgrade` when you want to.
 
 ## SSH and Git identities
 
