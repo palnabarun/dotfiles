@@ -14,6 +14,7 @@ call plug#begin()
   Plug 'vim-airline/vim-airline'
   Plug 'vim-airline/vim-airline-themes'
   Plug 'tpope/vim-fugitive'
+  Plug 'christoomey/vim-tmux-navigator'
   Plug 'flazz/vim-colorschemes'
   Plug 'dracula/vim', { 'as': 'dracula' }
 call plug#end()
@@ -86,16 +87,6 @@ set shiftwidth=4
 set tabstop=4
 
 autocmd Filetype yaml setlocal expandtab tabstop=2 shiftwidth=2 softtabstop=2
-
-"------------------------------------------------------------------------------
-" Moving around, tabs, windows and buffers
-"------------------------------------------------------------------------------
-
-" Smart way to move between windows
-map <C-j> <C-W>j
-map <C-k> <C-W>k
-map <C-h> <C-W>h
-map <C-l> <C-W>l
 
 " -------------------------------------------------------------------------------------------------
 " coc.nvim default settings
