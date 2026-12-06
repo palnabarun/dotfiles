@@ -69,7 +69,7 @@ defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 # Enable keyboard navigation to move focus
 defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
 
-# Disable press and hold
+# Enable press-and-hold for accented characters
 defaults write -g ApplePressAndHoldEnabled -bool true
 
 # Set key repeat rate
@@ -119,7 +119,7 @@ defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 
 ##### Dock
 
-# Autohide Dock
+# Keep the Dock visible
 defaults write com.apple.dock autohide -bool false
 
 # Disable icon bouncing Dock
