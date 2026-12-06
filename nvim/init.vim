@@ -176,8 +176,11 @@ nnoremap <silent> <space>k  :<C-u>CocPrev<CR>
 nnoremap <silent> <space>p  :<C-u>CocListResume<CR>
 
 " disable vim-go :GoDef short cut (gd)
-" this is handled by LanguageClient [LC]
+" coc.nvim owns gd, talking to gopls as configured in coc-settings.json
 let g:go_def_mapping_enabled = 0
+
+" coc.nvim runs the only gopls; vim-go's own would be a second full copy
+let g:go_gopls_enabled = 0
 
 " Also run `goimports` on your current file on every save
 " Might be be slow on large codebases, if so, just comment it out
