@@ -1,4 +1,4 @@
-# Third-party taps. macos.sh trusts exactly these before running brew bundle.
+# macos.sh grants trust only to the Packer formula.
 tap "hashicorp/tap"
 
 # Install brew packages
