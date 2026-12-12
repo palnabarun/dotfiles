@@ -36,7 +36,7 @@ truncation_length = 3
 fish_style_pwd_dir_length = 1
 
 [aws]
-format = 'on [$symbol$profile(\($region\))]($style) '
+format = 'on [$symbol$profile( \($region\))]($style) '
 style = "bold 208"
 symbol = "☁️ "
 [aws.region_aliases]
