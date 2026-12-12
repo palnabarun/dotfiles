@@ -32,4 +32,12 @@ for package in starship karabiner; do
 done
 
 link ssh "$HOME/.ssh"
-link gnupg "$HOME/.gnupg"
+
+# GnuPG does not support includes. Keep key preferences in a private copy.
+gpg_config="$HOME/.gnupg/gpg.conf"
+if [[ -L $gpg_config && $gpg_config -ef "$repo/gnupg/gpg.conf" ]]; then
+    unlink "$gpg_config"
+fi
+if [[ ! -e $gpg_config && ! -L $gpg_config ]]; then
+    install -m 600 "$repo/gnupg/gpg.conf" "$gpg_config"
+fi

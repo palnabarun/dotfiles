@@ -1,16 +1,16 @@
 Include ~/.colima/ssh_config
-Include ~/.ssh/vidar.conf
-
-ServerAliveInterval 5
+Include ~/.ssh/config.local
 
 Host github.com
-  Hostname github.com
-  IdentityFile ~/.ssh/palnabarun_ed
-  IdentityFile ~/.ssh/vmw_mbp_m1
-  IdentitiesOnly Yes
+  User git
+
+Host github-work
+  HostName github.com
+  User git
 
 Host *
-  IdentityFile ~/.ssh/palnabarun_ed
-  IdentityFile ~/.ssh/vmw_mbp_m1
+  ServerAliveInterval 5
+  IdentitiesOnly yes
+  ForwardAgent no
   UseKeychain Yes
   AddKeysToAgent yes

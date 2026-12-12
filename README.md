@@ -12,14 +12,14 @@ My Mac setup: Homebrew packages, macOS preferences, and config for zsh, Neovim, 
 | [`defaults.sh`](defaults.sh) | macOS system preferences and hostname | run by hand |
 | [`zshrc/`](zshrc) | `.zshrc` and `.zprofile` (PATH is built once, here) | `~` |
 | [`zsh/`](zsh) | aliases, env vars, functions, Oh My Zsh plugins | `~/.config/zsh` |
-| [`git/`](git) | `.gitconfig` and the work identity | `~` |
+| [`git/`](git) | Shared Git settings | `~` |
 | [`tmux/`](tmux) | `.tmux.conf` | `~` |
 | [`nvim/`](nvim) | `init.vim` | `~/.config/nvim` |
 | [`ghostty/`](ghostty) | terminal config | `~/.config/ghostty` |
 | [`starship/`](starship) | prompt config | `~/.config` |
 | [`karabiner/`](karabiner) | keyboard remapping | `~/.config` |
 | [`ssh/`](ssh) | SSH client config | `~/.ssh` |
-| [`gnupg/`](gnupg) | `gpg.conf` | `~/.gnupg` |
+| [`gnupg/`](gnupg) | `gpg.conf` defaults (copied once) | `~/.gnupg` |
 | [`code/`](code) | VS Code extensions and settings | copied, not linked |
 
 ## Set up a Mac
@@ -38,7 +38,7 @@ These steps assume an Apple Silicon Mac.
    git clone https://github.com/palnabarun/dotfiles ~/s/palnabarun/dotfiles
    ```
 
-3. **Restore your SSH keys** into `~/.ssh` (see [SSH](#ssh)). Setup checks SSH access to GitHub and stops if it fails.
+3. **Restore your SSH keys and private configuration** (see [SSH](#ssh) and [Git identities](#git-identities)). Setup checks SSH access to GitHub and stops if it fails.
 
 4. **Run setup.**
 
@@ -95,28 +95,31 @@ Review upstream changes monthly and when security fixes land. Test new pins in a
 
 ## SSH
 
-Keys aren't in this repo, so restore them by hand. [`ssh/config`](ssh/config) offers these to every host, GitHub included:
-
-| Key | Identity |
-| --- | --- |
-| `~/.ssh/palnabarun_ed` | personal |
-| `~/.ssh/vmw_mbp_m1` | work |
-
-Keep the private keys at mode `0600`.
-
-To use the `vidar` alias, create `~/.ssh/vidar.conf` with mode `0600`, using the real LAN address in place of the example hostname.
+Restore private keys and `~/.ssh/config.local` with mode `0600`. Use your actual key paths in the local file:
 
 ```sshconfig
-Host vidar
-  HostName vidar.example.invalid
-  IdentityFile ~/.ssh/palnabarun_ed
+Host github.com
+  IdentityFile ~/.ssh/personal_key
+Host github-work
+  IdentityFile ~/.ssh/work_key
 ```
 
-Run `ssh -G vidar` to check the resolved hostname and identities without opening a connection.
+Git rewrites `https://github.com/` URLs to the personal SSH host. For work repositories, clone with `git clone git@github-work:ORG/REPO.git` or change an existing remote with `git remote set-url origin git@github-work:ORG/REPO.git`. Check each alias with `ssh -G` before connecting.
 
 ## Git identities
 
-[`git/.gitconfig`](git/.gitconfig) holds the personal identity. Repositories under `~/s/vmware/` and `~/s/one-tanzu/` also load [`git/.gitconfig-work`](git/.gitconfig-work), which switches the email and signing key and always signs commits.
+Create `~/.gitconfig.local` outside the checkout. Replace the placeholders and adjust the optional work directory. Put the work `[user]` section in `~/.gitconfig-work.local`.
+
+```gitconfig
+[user]
+    name = Your Name
+    email = you@example.invalid
+    signingkey = YOUR_FULL_FINGERPRINT
+[includeIf "gitdir:~/s/work/"]
+    path = ~/.gitconfig-work.local
+```
+
+If upgrading from the old linked configuration, migrate your identities before pulling. Copy values into new local files, not into the old symlinks.
 
 ## GnuPG and the YubiKey
 
@@ -129,7 +132,7 @@ gpg --list-secret-keys --keyid-format long
 
 `gpg --card-status` also creates the local stubs for the card's subkeys. The second command should list `ssb>` lines; if it shows only `sec#`, the stubs are missing and signing will fail.
 
-Check that `default-key` in [`gnupg/gpg.conf`](gnupg/gpg.conf) and `user.signingkey` in [`git/.gitconfig`](git/.gitconfig) point to the intended key. Before relying on automatic signing (`commit.gpgsign`), create and verify a signed commit in a throwaway repo.
+Setup copies [`gnupg/gpg.conf`](gnupg/gpg.conf) once, replacing the old repository symlink. Set `default-key` in the private `~/.gnupg/gpg.conf` if needed. Specify encryption recipients explicitly. Check `git config user.signingkey` and verify a signed commit in a throwaway repo for each identity.
 
 ## Verify the toolchains
 

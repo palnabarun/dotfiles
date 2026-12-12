@@ -1,8 +1,3 @@
-[user]
-    name = Nabarun Pal
-    email = pal.nabarun95@gmail.com
-    signingkey = 0xD7FE02808704BEDD0F1F504645A20127D7D8C64D
-
 [commit]
     gpgsign = true
 
@@ -51,8 +46,5 @@
 [url "ssh://git@github.com/"]
 	insteadOf = https://github.com/
 
-[includeIf "gitdir:~/s/vmware/"]
-    path = .gitconfig-work
-
-[includeIf "gitdir:~/s/one-tanzu/"]
-  	path = .gitconfig-work
+[include]
+    path = ~/.gitconfig.local
