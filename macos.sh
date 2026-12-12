@@ -21,8 +21,11 @@ set -euo pipefail
 repo=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 readonly GITHUB_FINGERPRINTS_URL="https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints"
-readonly OH_MY_ZSH_INSTALLER_URL="https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh"
-readonly VIM_PLUG_URL="https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim"
+readonly HOMEBREW_INSTALLER_URL="https://raw.githubusercontent.com/Homebrew/install/6096e4c85b4908be92dafd6e9a49633622a0003e/install.sh"
+readonly HOMEBREW_INSTALLER_SHA256="1a3e980f037257256f665a6dd3a67091d6f760e62459ea73c1bbd2e454c6530b"
+readonly VIM_PLUG_URL="https://raw.githubusercontent.com/junegunn/vim-plug/4c4e56b5f7384369927a075804b6a17de7644edd/plug.vim"
+readonly VIM_PLUG_SHA256="f2e856512c982063d0f4353744a29208e98fc622a474209e3a022969c974654a"
+readonly OH_MY_ZSH_REV="8e3f188f0163b652e8c899bc47aae5ba66cfce45"
 
 fail() {
     echo "macos.sh: $1 failed: $2" >&2
@@ -41,9 +44,27 @@ create_code_dirs() {
     mkdir -p "$HOME/s/palnabarun" "$HOME/s/kubernetes"
 }
 
+download_verified() {
+    local url=$1 expected=$2 file=$3 digest
+    curl -q -fsSL --proto '=https' -o "$file" "$url" ||
+        fail download_verified "could not download $url"
+    digest=$(/usr/bin/shasum -a 256 < "$file") ||
+        fail download_verified "could not hash $url"
+    [[ ${digest%% *} == "$expected" ]] ||
+        fail download_verified "SHA-256 mismatch for $url"
+}
+
+install_homebrew() (
+    local installer
+    installer=$(mktemp)
+    trap 'rm -f "$installer"' EXIT
+    download_verified "$HOMEBREW_INSTALLER_URL" "$HOMEBREW_INSTALLER_SHA256" "$installer"
+    /bin/bash "$installer"
+)
+
 ensure_homebrew() {
     if [[ ! -x /opt/homebrew/bin/brew ]]; then
-        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+        install_homebrew
     fi
     eval "$(/opt/homebrew/bin/brew shellenv)"
 }
@@ -146,17 +167,17 @@ verify_github_ssh() {
     echo "$output"
 }
 
-install_oh_my_zsh() {
-    local zsh_dir=${ZSH:-$HOME/.oh-my-zsh}
-    if [[ -d $zsh_dir ]]; then
-        echo "Oh My Zsh is already installed in $zsh_dir."
+clone_pinned() {
+    local project=$1 revision=$2 target=$3
+    if [[ -d $target ]]; then
+        echo "$project is already installed in $target."
         return
     fi
-    local installer
-    installer=$(curl -fsSL "$OH_MY_ZSH_INSTALLER_URL")
-    # --unattended: no chsh and no exec zsh at the end; --keep-zshrc: leave the
-    # linked ~/.zshrc alone.
-    sh -c "$installer" "" --unattended --keep-zshrc
+    git clone --revision="$revision" --depth=1 "https://github.com/$project.git" "$target"
+}
+
+install_oh_my_zsh() {
+    clone_pinned ohmyzsh/ohmyzsh "$OH_MY_ZSH_REV" "${ZSH:-$HOME/.oh-my-zsh}"
 }
 
 install_zsh_plugins() {
@@ -172,11 +193,19 @@ install_zsh_plugins() {
     done
 }
 
-install_neovim_plugins() {
+install_vim_plug() (
     local plug_vim="$HOME/.config/nvim/autoload/plug.vim"
-    if [[ ! -f $plug_vim ]]; then
-        curl -fLo "$plug_vim" --create-dirs "$VIM_PLUG_URL"
-    fi
+    local tmp
+    [[ ! -f $plug_vim ]] || return 0
+    mkdir -p "${plug_vim%/*}"
+    tmp=$(mktemp "$plug_vim.XXXXXX")
+    trap 'rm -f "$tmp"' EXIT
+    download_verified "$VIM_PLUG_URL" "$VIM_PLUG_SHA256" "$tmp"
+    mv "$tmp" "$plug_vim"
+)
+
+install_neovim_plugins() {
+    install_vim_plug
     # On first install, vim-go's `do` hook runs :GoUpdateBinaries.
     nvim --headless +'PlugInstall --sync' +qa
 }
