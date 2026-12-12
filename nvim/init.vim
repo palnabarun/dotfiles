@@ -21,9 +21,28 @@ set encoding=utf-8
 " Set the encoding of files written
 set fileencoding=utf-8
 
-" Undo options
-set undofile " Maintain undo history between sessions
 set undodir=~/.vim/undodir
+let s:undo_dir = expand(&undodir)
+call mkdir(s:undo_dir, 'p', 0700)
+if getftype(s:undo_dir) ==# 'dir' && (getfperm(s:undo_dir) ==# 'rwx------' || setfperm(s:undo_dir, 'rwx------'))
+  set undofile
+else
+  set noundofile
+endif
+
+let s:private_files = [
+      \ '.env', '.env.*', '*.pem', '*.key', '*.p12', '*.pfx',
+      \ 'id_rsa', 'id_ed25519', '*.kubeconfig', 'kubeconfig',
+      \ '.netrc', '.npmrc', '.pypirc', '.git-credentials', '.gitcookies',
+      \ '*/.ssh/*', '*/.gnupg/*', '*/.aws/*', '*/.kube/*',
+      \ '*/.gcloud_credentials/*', '*/.config/gcloud/*', '*/.docker/config.json',
+      \ ]
+augroup private_files
+  autocmd!
+  execute 'autocmd BufReadPre,BufNewFile,BufFilePost,BufWritePre' join(s:private_files, ',')
+        \ 'setlocal noundofile noswapfile'
+augroup END
+execute 'set backupskip+=' . join(s:private_files, ',')
 
 " Allow backspace to delete indentation and inserted text
 " i.e. how it works in most programs
