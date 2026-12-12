@@ -19,7 +19,7 @@ My Mac setup: Homebrew packages, macOS preferences, and config for zsh, Neovim, 
 | [`starship/`](starship) | prompt config | `~/.config` |
 | [`karabiner/`](karabiner) | keyboard remapping | `~/.config` |
 | [`ssh/`](ssh) | SSH client config | `~/.ssh` |
-| [`gnupg/`](gnupg) | `gpg.conf` defaults (copied once) | `~/.gnupg` |
+| [`gnupg/`](gnupg) | `gpg.conf` defaults (copied once), linked `gpg-agent.conf` | `~/.gnupg` |
 | [`code/`](code) | VS Code extensions and settings | copied, not linked |
 
 ## Set up a Mac
@@ -133,6 +133,13 @@ gpg --list-secret-keys --keyid-format long
 `gpg --card-status` also creates the local stubs for the card's subkeys. The second command should list `ssb>` lines; if it shows only `sec#`, the stubs are missing and signing will fail.
 
 Setup copies [`gnupg/gpg.conf`](gnupg/gpg.conf) once, replacing the old repository symlink. Set `default-key` in the private `~/.gnupg/gpg.conf` if needed. Specify encryption recipients explicitly. Check `git config user.signingkey` and verify a signed commit in a throwaway repo for each identity.
+
+Git signs commits by default. The agent uses Homebrew's `pinentry-mac` for PIN prompts, including commits from graphical editors. Verify that the signing subkey is current and the card is available, then run these commands in a disposable repository:
+
+```sh
+env -u GPG_TTY git commit --allow-empty -m 'Verify signing' </dev/null
+git verify-commit HEAD
+```
 
 ## Verify the toolchains
 

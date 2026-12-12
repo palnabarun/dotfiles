@@ -41,3 +41,8 @@ fi
 if [[ ! -e $gpg_config && ! -L $gpg_config ]]; then
     install -m 600 "$repo/gnupg/gpg.conf" "$gpg_config"
 fi
+
+stow -v -R -d "$repo" -t "$HOME/.gnupg" --ignore='^gpg\.conf$' gnupg
+if command -v gpgconf >/dev/null 2>&1; then
+    gpgconf --reload gpg-agent
+fi
