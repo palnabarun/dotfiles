@@ -16,7 +16,7 @@ setopt APPEND_HISTORY HIST_IGNORE_SPACE HIST_IGNORE_DUPS EXTENDED_HISTORY
 bindkey "\e[1;3D" backward-word # ⌥←
 bindkey "\e[1;3C" forward-word # ⌥→
 
-# enable fzf integration
+# Ctrl-R recalls history into the editable command line.
 source <(fzf --zsh)
 
 # init starship
