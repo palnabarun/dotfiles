@@ -74,7 +74,9 @@ p () {
 }
 
 backup-code-settings () {
-    cp $HOME/Library/Application\ Support/Code/User/settings.json ${1:-$DOTFILES}/code/settings.json
+    python3 "$DOTFILES/code/export-settings.py" \
+        "$HOME/Library/Application Support/Code/User/settings.json" \
+        "${1:-$DOTFILES}/code/settings.json"
 }
 
 restore-code-settings () {
