@@ -7,7 +7,7 @@
 # every https://github.com/ fetch over SSH, so nothing may touch GitHub until
 # verify_github_ssh has passed.
 #
-#   require_clt -> ask_for_sudo -> create_code_dirs -> ensure_homebrew
+#   require_clt -> create_code_dirs -> ensure_homebrew
 #     -> trust_brewfile_taps -> install_packages
 #     -> ensure_rust_toolchain -> configure_go_module_cache
 #     -> exclude_caches_from_backup -> configure_docker_plugins -> link_dotfiles
@@ -35,12 +35,6 @@ require_clt() {
         return
     fi
     fail require_clt "Xcode Command Line Tools not found. Run 'xcode-select --install', wait for it to finish, then run ./macos.sh again."
-}
-
-ask_for_sudo() {
-    sudo -v
-    # Keep the sudo timestamp fresh until this script exits.
-    while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 }
 
 create_code_dirs() {
@@ -219,7 +213,6 @@ install_vscode_settings() {
 
 main() {
     require_clt
-    ask_for_sudo
     create_code_dirs
     ensure_homebrew
     trust_brewfile_taps
