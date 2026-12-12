@@ -1,22 +1,14 @@
-" - Install vim-plugged
-"     $ curl -fLo ~/.config/nvim/autoload/plug.vim --create-dirs https://raw.githubusercontent.com/junegunn/vim-plug/master/plug.vim
-" - Setup Plugins
-"     :PlugInstall
-" - Setup vim-go
-"     :GoInstallBinaries
-" - Setup coc-nvim
-
 call plug#begin()
-  Plug 'fatih/vim-go', { 'do': ':GoUpdateBinaries' }
-  Plug 'neoclide/coc.nvim', {'branch': 'release'}
-  Plug 'preservim/nerdtree'
-  Plug 'Xuyuanp/nerdtree-git-plugin'
-  Plug 'vim-airline/vim-airline'
-  Plug 'vim-airline/vim-airline-themes'
-  Plug 'tpope/vim-fugitive'
-  Plug 'christoomey/vim-tmux-navigator'
-  Plug 'flazz/vim-colorschemes'
-  Plug 'dracula/vim', { 'as': 'dracula' }
+  Plug 'fatih/vim-go', { 'commit': '47694979496d4bf2e90ce75d95f1dec3f41cbefb', 'do': ':GoUpdateBinaries' }
+  Plug 'neoclide/coc.nvim', { 'commit': '5f73f170e3954705abf4b943cca3ef79965af76d', 'branch': 'release' }
+  Plug 'preservim/nerdtree', { 'commit': '690d061b591525890f1471c6675bcb5bdc8cdff9' }
+  Plug 'Xuyuanp/nerdtree-git-plugin', { 'commit': 'e1fe727127a813095854a5b063c15e955a77eafb' }
+  Plug 'vim-airline/vim-airline', { 'commit': '059052c8ed4252e90398271c831a9aafd35a84c9' }
+  Plug 'vim-airline/vim-airline-themes', { 'commit': '77aab8c6cf7179ddb8a05741da7e358a86b2c3ab' }
+  Plug 'tpope/vim-fugitive', { 'commit': '3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0' }
+  Plug 'christoomey/vim-tmux-navigator', { 'commit': 'fb217852efb294a50a10507fc8d53709696b6e23' }
+  Plug 'flazz/vim-colorschemes', { 'commit': 'fd8f122cef604330c96a6a6e434682dbdfb878c9' }
+  Plug 'dracula/vim', { 'commit': 'c689958744a93851b870e17ede7e9cbd28bc7cf8', 'as': 'dracula' }
 call plug#end()
 
 "------------------------------------------------------------------------------

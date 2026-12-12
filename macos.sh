@@ -8,7 +8,7 @@
 # verify_github_ssh has passed.
 #
 #   require_clt -> create_code_dirs -> ensure_homebrew
-#     -> trust_brewfile_taps -> install_packages
+#     -> install_packages
 #     -> ensure_rust_toolchain -> configure_go_module_cache
 #     -> exclude_caches_from_backup -> configure_docker_plugins -> link_dotfiles
 #     -> verify_github_ssh -> install_oh_my_zsh -> install_zsh_plugins
@@ -69,15 +69,6 @@ ensure_homebrew() {
     eval "$(/opt/homebrew/bin/brew shellenv)"
 }
 
-trust_brewfile_taps() {
-    # Homebrew refuses to load untrusted third-party taps. Trust exactly the
-    # taps the Brewfile declares, so the Brewfile stays the one reviewed list.
-    local tap
-    while IFS= read -r tap; do
-        brew trust --tap "$tap"
-    done < <(sed -n 's/^tap "\([^"]*\)".*/\1/p' "$repo/Brewfile")
-}
-
 show_pending_packages() {
     # brew bundle prints one line per package and shows download progress, but
     # no overall count, so list what it is about to install first.
@@ -95,6 +86,7 @@ show_pending_packages() {
 }
 
 install_packages() {
+    brew trust --formula hashicorp/tap/packer
     show_pending_packages
     # Upgrades are a deliberate `brew upgrade`, never a side effect of setup.
     brew bundle --no-upgrade --file "$repo/Brewfile"
@@ -173,7 +165,7 @@ clone_pinned() {
         echo "$project is already installed in $target."
         return
     fi
-    git clone --revision="$revision" --depth=1 "https://github.com/$project.git" "$target"
+    git -c advice.detachedHead=false clone --revision="$revision" --depth=1 "https://github.com/$project.git" "$target"
 }
 
 install_oh_my_zsh() {
@@ -182,15 +174,8 @@ install_oh_my_zsh() {
 
 install_zsh_plugins() {
     local plugins_dir=${ZSH_CUSTOM:-${ZSH:-$HOME/.oh-my-zsh}/custom}/plugins
-    local repo_path name
-    for repo_path in zsh-users/zsh-autosuggestions zsh-users/zsh-syntax-highlighting; do
-        name=${repo_path#*/}
-        if [[ -d "$plugins_dir/$name" ]]; then
-            echo "zsh plugin $name is already installed."
-            continue
-        fi
-        git clone "https://github.com/$repo_path" "$plugins_dir/$name"
-    done
+    clone_pinned zsh-users/zsh-autosuggestions 85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5 "$plugins_dir/zsh-autosuggestions"
+    clone_pinned zsh-users/zsh-syntax-highlighting 0c549153c86faeac6078497c9c34a4abb11da001 "$plugins_dir/zsh-syntax-highlighting"
 }
 
 install_vim_plug() (
@@ -211,11 +196,11 @@ install_neovim_plugins() {
 }
 
 install_tmux_plugins() {
-    local tpm="$HOME/.tmux/plugins/tpm"
-    if [[ ! -d $tpm ]]; then
-        git clone https://github.com/tmux-plugins/tpm "$tpm"
-    fi
-    "$tpm/bin/install_plugins"
+    local plugins_dir="$HOME/.tmux/plugins"
+    clone_pinned tmux-plugins/tpm e261deb1b47614eed3400089ce7197dc68acc4eb "$plugins_dir/tpm"
+    clone_pinned christoomey/vim-tmux-navigator fb217852efb294a50a10507fc8d53709696b6e23 "$plugins_dir/vim-tmux-navigator"
+    clone_pinned tmux-plugins/tmux-resurrect cff343cf9e81983d3da0c8562b01616f12e8d548 "$plugins_dir/tmux-resurrect"
+    clone_pinned tmux-plugins/tmux-continuum 0698e8f4b17d6454c71bf5212895ec055c578da0 "$plugins_dir/tmux-continuum"
 }
 
 install_vscode_extensions() {
@@ -244,7 +229,6 @@ main() {
     require_clt
     create_code_dirs
     ensure_homebrew
-    trust_brewfile_taps
     install_packages
     ensure_rust_toolchain
     configure_go_module_cache

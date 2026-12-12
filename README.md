@@ -50,7 +50,7 @@ These steps assume an Apple Silicon Mac.
    Homebrew and individual installers may ask for administrator access when needed. Setup runs in this order:
 
    1. creates `~/s/palnabarun` and `~/s/kubernetes`
-   2. installs Homebrew, trusts the taps declared in the `Brewfile`, lists the packages still to install, and installs them
+   2. installs Homebrew, grants trust to `hashicorp/tap/packer`, lists the packages still to install, and installs them
    3. sets the default Rust toolchain to stable
    4. points Go's module cache at `~/Library/Caches/go-mod`, which Spotlight and Time Machine skip
    5. excludes `~/.cache`, `~/.npm`, and `~/.rustup` from Time Machine backups
@@ -82,6 +82,16 @@ These steps assume an Apple Silicon Mac.
 - **Packages.** Setup never upgrades installed packages. Run `brew upgrade` when you want to.
 - **New dotfiles.** After adding a file to a package, run `./bootstrap.sh` to relink everything.
 - **VS Code settings.** `settings.json` is copied, not linked, so changes made in VS Code stay on this Mac. Copy the file back into [`code/`](code) to keep them.
+
+### Review installer and plugin updates
+
+Review upstream changes monthly and when security fixes land. Test new pins in a disposable setup before committing them.
+
+- **Homebrew trust.** Review each new third-party formula separately. If an earlier setup trusted the whole HashiCorp tap, run `brew trust --formula hashicorp/tap/packer` and then `brew untrust --tap hashicorp/tap` after checking whether other tools need that trust.
+- **Installer files.** For Homebrew's `install.sh` and vim-plug's `plug.vim`, compute `git show <commit>:<path> | shasum -a 256` in a reviewed upstream checkout. Update the URL and digest together in `macos.sh`. Setup skips existing installations.
+- **Oh My Zsh, zsh and tmux plugins.** Update the full commit IDs in `macos.sh`. Fresh installs use Homebrew Git's `clone --revision`. For existing clean checkouts, run `git fetch --depth=1 origin <commit>` followed by `git checkout --detach <commit>` in each directory. Oh My Zsh auto-updates are disabled. Keep tmux's plugin list in sync with `install_tmux_plugins`.
+- **Neovim.** Update `commit` values in `nvim/init.vim`, keeping `vim-tmux-navigator` aligned with tmux. Run `:PlugUpdate` and check `:PlugStatus`. The `vim-go` hook downloads Go tools separately.
+- **VS Code.** Review extension publishers and remove unused entries from `code/extensions.txt`. Extension versions follow the Marketplace.
 
 ## SSH
 
