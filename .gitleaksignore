@@ -1,0 +1,4 @@
+# Public OpenPGP signing fingerprints in the old Git configuration.
+faa73564050f2ac6e230e59aef4186904c06f44f:git/.gitconfig:generic-api-key:4
+77fc56c5f4b610f98891cedf755f03258647444d:git/.gitconfig:generic-api-key:4
+622f563bdb388f7d1279fe67758b2d86972e909c:git/.gitconfig:generic-api-key:4
