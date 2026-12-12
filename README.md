@@ -95,14 +95,14 @@ Review upstream changes monthly and when security fixes land. Test new pins in a
 
 ## SSH
 
-Keys aren't in this repo, so restore them by hand. [`ssh/config`](ssh/config) offers these to every host, GitHub included:
+Restore private keys by hand with mode `0600`. [`ssh/config`](ssh/config) selects one key per GitHub host:
 
-| Key | Identity |
-| --- | --- |
-| `~/.ssh/palnabarun_ed` | personal |
-| `~/.ssh/vmw_mbp_m1` | work |
+| Host | Key | Identity |
+| --- | --- | --- |
+| `github.com` | `~/.ssh/palnabarun_ed` | personal |
+| `github-work` | `~/.ssh/vmw_mbp_m1` | work |
 
-Keep the private keys at mode `0600`.
+Git rewrites `https://github.com/` URLs to the personal SSH host. For work repositories, clone with `git clone git@github-work:ORG/REPO.git` or change an existing remote with `git remote set-url origin git@github-work:ORG/REPO.git`. Git's work signing identity does not select the SSH key.
 
 To use the `vidar` alias, create `~/.ssh/vidar.conf` with mode `0600`, using the real LAN address in place of the example hostname.
 
