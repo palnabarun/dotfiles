@@ -148,7 +148,7 @@ verify_github_ssh() {
     echo "  $GITHUB_FINGERPRINTS_URL"
     # GitHub exits 1 even after a successful login because it offers no shell,
     # so the greeting text is the only reliable success signal.
-    output=$(ssh -T git@github.com "$@" 2>&1) || true
+    output=$(ssh -T git@github.com 2>&1) || true
     if [[ $output != *"successfully authenticated"* ]]; then
         echo "$output" >&2
         if [[ $output == *"Host key verification failed"* ]]; then
