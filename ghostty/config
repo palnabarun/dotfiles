@@ -34,7 +34,7 @@ keybind = cmd+w=unbind
 keybind = global:ctrl+grave_accent=toggle_quick_terminal
 
 # Clipboard
-clipboard-paste-protection = false
+clipboard-paste-protection = true
 
 # TODO
 # Enable Shift+Arrow key to select text - https://github.com/ghostty-org/ghostty/discussions/3142
