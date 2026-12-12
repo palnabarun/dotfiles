@@ -9,7 +9,8 @@
 #
 #   require_clt -> create_code_dirs -> ensure_homebrew
 #     -> trust_brewfile_taps -> install_packages
-#     -> ensure_rust_toolchain -> configure_docker_plugins -> link_dotfiles
+#     -> ensure_rust_toolchain -> configure_go_module_cache
+#     -> exclude_caches_from_backup -> configure_docker_plugins -> link_dotfiles
 #     -> verify_github_ssh -> install_oh_my_zsh -> install_zsh_plugins
 #     -> install_neovim_plugins -> install_tmux_plugins
 #     -> install_vscode_extensions -> install_vscode_settings
@@ -81,6 +82,24 @@ install_packages() {
 ensure_rust_toolchain() {
     # rustup is keg-only, and this bash script doesn't read the zsh PATH setup.
     "$(brew --prefix rustup)/bin/rustup" default stable
+}
+
+configure_go_module_cache() {
+    # Spotlight and Time Machine both skip ~/Library/Caches, but index and back
+    # up the default ~/go/pkg/mod. go env -w also reaches editors started from
+    # the Dock, which don't read the zsh config.
+    go env -w GOMODCACHE="$HOME/Library/Caches/go-mod"
+}
+
+exclude_caches_from_backup() {
+    # Only folders that rebuild themselves. ~/.claude and ~/.codex look like
+    # caches but hold hand-written config, and ~/.colima holds Docker volumes.
+    local dir
+    for dir in "$HOME/.cache" "$HOME/.npm" "$HOME/.rustup"; do
+        # tmutil fails on a missing folder, and tools may not have run yet.
+        mkdir -p "$dir"
+        tmutil addexclusion "$dir"
+    done
 }
 
 configure_docker_plugins() {
@@ -199,6 +218,8 @@ main() {
     trust_brewfile_taps
     install_packages
     ensure_rust_toolchain
+    configure_go_module_cache
+    exclude_caches_from_backup
     configure_docker_plugins
     link_dotfiles
     verify_github_ssh

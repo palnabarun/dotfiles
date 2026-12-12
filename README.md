@@ -52,12 +52,14 @@ These steps assume an Apple Silicon Mac.
    1. creates `~/s/palnabarun` and `~/s/kubernetes`
    2. installs Homebrew, trusts the taps declared in the `Brewfile`, lists the packages still to install, and installs them
    3. sets the default Rust toolchain to stable
-   4. adds Homebrew's Docker CLI plugin folder to `~/.docker/config.json`, keeping every other key
-   5. links the dotfiles with Stow
-   6. checks SSH access to GitHub
-   7. installs Oh My Zsh, plus the `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins that [`zsh/plugins.zsh`](zsh/plugins.zsh) enables
-   8. installs the Neovim and tmux plugins
-   9. installs the VS Code extensions and copies in the settings, backing up any existing `settings.json`
+   4. points Go's module cache at `~/Library/Caches/go-mod`, which Spotlight and Time Machine skip
+   5. excludes `~/.cache`, `~/.npm`, and `~/.rustup` from Time Machine backups
+   6. adds Homebrew's Docker CLI plugin folder to `~/.docker/config.json`, keeping every other key
+   7. links the dotfiles with Stow
+   8. checks SSH access to GitHub
+   9. installs Oh My Zsh, plus the `zsh-autosuggestions` and `zsh-syntax-highlighting` plugins that [`zsh/plugins.zsh`](zsh/plugins.zsh) enables
+   10. installs the Neovim and tmux plugins
+   11. installs the VS Code extensions and copies in the settings, backing up any existing `settings.json`
 
    When SSH asks whether to trust `github.com`, answer yes only if the fingerprint matches [GitHub's published SSH key fingerprints](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints).
 
