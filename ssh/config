@@ -1,14 +1,12 @@
 Include ~/.colima/ssh_config
-Include ~/.ssh/vidar.conf
+Include ~/.ssh/config.local
 
 Host github.com
   User git
-  IdentityFile ~/.ssh/palnabarun_ed
 
 Host github-work
   HostName github.com
   User git
-  IdentityFile ~/.ssh/vmw_mbp_m1
 
 Host *
   ServerAliveInterval 5
