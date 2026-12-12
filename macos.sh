@@ -58,23 +58,24 @@ trust_brewfile_taps() {
 
 show_pending_packages() {
     # brew bundle prints one line per package and shows download progress, but
-    # no overall count, so list what it is about to install or upgrade first.
+    # no overall count, so list what it is about to install first.
     # brew bundle check reports these as "→ <Kind> <name> needs to be ..." on
     # stderr, and exits non-zero when anything is pending.
     local report pending
-    if report=$(brew bundle check --verbose --file "$repo/Brewfile" 2>&1); then
-        echo "All Brewfile packages are installed and up to date."
+    if report=$(brew bundle check --no-upgrade --verbose --file "$repo/Brewfile" 2>&1); then
+        echo "All Brewfile packages are installed."
         return
     fi
     pending=$(grep '^→' <<<"$report" || true)
     [[ -n $pending ]] || return 0
-    echo "brew bundle will install or upgrade $(grep -c . <<<"$pending") packages:"
+    echo "brew bundle will install $(grep -c . <<<"$pending") packages:"
     sed -e 's/^→ /  /' -e 's/ needs to be installed or updated\.$//' <<<"$pending"
 }
 
 install_packages() {
     show_pending_packages
-    brew bundle --file "$repo/Brewfile"
+    # Upgrades are a deliberate `brew upgrade`, never a side effect of setup.
+    brew bundle --no-upgrade --file "$repo/Brewfile"
 }
 
 ensure_rust_toolchain() {
