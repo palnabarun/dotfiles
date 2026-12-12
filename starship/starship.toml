@@ -46,8 +46,9 @@ us-east-1 = "VA"
 [kubernetes]
 format = 'on [⛵ $context( \($namespace\))](dimmed blue) '
 disabled = false
-[kubernetes.context_aliases]
-"kind-dev" = "dev"
+[[kubernetes.contexts]]
+context_pattern = "kind-dev"
+context_alias = "dev"
 
 [git_branch]
 symbol = "🌱 "
