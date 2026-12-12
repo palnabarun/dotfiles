@@ -1,3 +1,27 @@
 /Brewfile.lock.json
 /encrypted.txt
 /karabiner/karabiner/automatic_backups/
+
+.DS_Store
+.env
+.env.*
+!.env.example
+*.local
+.git-credentials
+.gitcookies
+.netrc
+.npmrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+
+# Only publish the shared configuration, never keyrings or runtime state.
+/ssh/*
+!/ssh/config
+/gnupg/*
+!/gnupg/gpg.conf
+!/gnupg/gpg-agent.conf
+/git/.gitconfig-work
