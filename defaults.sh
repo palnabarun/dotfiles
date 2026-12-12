@@ -25,13 +25,8 @@ hostname_pattern='^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?$'
 [[ $# -eq 1 && $1 =~ $hostname_pattern ]] || usage
 computer_name=$1
 
-# Ask for the administrator password upfront
-sudo -v
-
-# Keep-alive: update the existing sudo timestamp until this script has finished
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
-
-##### General UI/UX
+##### Administrator settings
+trap 'sudo -k' EXIT
 
 # Enable Firewall
 sudo /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
@@ -41,6 +36,11 @@ sudo scutil --set ComputerName "$computer_name"
 sudo scutil --set HostName "$computer_name"
 sudo scutil --set LocalHostName "$computer_name"
 sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "$computer_name"
+sudo chflags nohidden /Volumes
+sudo -k
+trap - EXIT
+
+##### General UI/UX
 
 # Expand save panel by default
 defaults write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
@@ -99,9 +99,6 @@ defaults write com.apple.screencapture location -string "${HOME}/Pictures/screen
 
 # Show the ~/Library folder
 chflags nohidden ~/Library
-
-# Show the /Volumes folder
-sudo chflags nohidden /Volumes
 
 # Show Path Bar
 defaults write com.apple.finder ShowPathbar -bool true

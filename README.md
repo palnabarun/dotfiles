@@ -47,7 +47,7 @@ These steps assume an Apple Silicon Mac.
    ./macos.sh
    ```
 
-   It asks for your administrator password first, then, in order:
+   Homebrew and individual installers may ask for administrator access when needed. Setup runs in this order:
 
    1. creates `~/s/palnabarun` and `~/s/kubernetes`
    2. installs Homebrew, trusts the taps declared in the `Brewfile`, lists the packages still to install or upgrade, and installs them
