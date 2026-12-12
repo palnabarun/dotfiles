@@ -50,7 +50,7 @@ These steps assume an Apple Silicon Mac.
    It asks for your administrator password first, then, in order:
 
    1. creates `~/s/palnabarun` and `~/s/kubernetes`
-   2. installs Homebrew, trusts the taps declared in the `Brewfile`, lists the packages still to install or upgrade, and installs them
+   2. installs Homebrew, trusts the taps declared in the `Brewfile`, lists the packages still to install, and installs them
    3. sets the default Rust toolchain to stable
    4. adds Homebrew's Docker CLI plugin folder to `~/.docker/config.json`, keeping every other key
    5. links the dotfiles with Stow
