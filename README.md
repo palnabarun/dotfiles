@@ -81,7 +81,7 @@ These steps assume an Apple Silicon Mac.
 
 - **Packages.** Setup never upgrades installed packages. Run `brew upgrade` when you want to.
 - **New dotfiles.** After adding a file to a package, run `./bootstrap.sh` to relink everything.
-- **VS Code settings.** `settings.json` is copied, not linked, so changes made in VS Code stay on this Mac. Copy the file back into [`code/`](code) to keep them.
+- **VS Code settings.** Run `backup-code-settings` to export only the settings allowed by [`code/export-settings.py`](code/export-settings.py). Review `git diff -- code/settings.json` before staging. Comments and unlisted settings stay local.
 
 ### Review installer and plugin updates
 
