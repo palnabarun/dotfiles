@@ -85,11 +85,6 @@ restore-code-extensions () {
     cat ${1:-$DOTFILES}/code/extensions.txt | xargs -L1 code --install-extension
 }
 
-# fh - search in your command history and execute selected command
-fh() {
-  eval $( ([ -n "$ZSH_NAME" ] && fc -l 1 || history) | fzf +s --tac | sed 's/ *[0-9]* *//')
-}
-
 # fcd - cd to selected directory
 fcd() {
   local dir
