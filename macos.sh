@@ -7,7 +7,8 @@
 # every https://github.com/ fetch over SSH, so nothing may touch GitHub until
 # verify_github_ssh has passed.
 #
-#   require_clt -> ensure_homebrew -> trust_brewfile_taps -> install_packages
+#   require_clt -> ask_for_sudo -> create_code_dirs -> ensure_homebrew
+#     -> trust_brewfile_taps -> install_packages
 #     -> ensure_rust_toolchain -> configure_docker_plugins -> link_dotfiles
 #     -> verify_github_ssh -> install_oh_my_zsh -> install_zsh_plugins
 #     -> install_neovim_plugins -> install_tmux_plugins
