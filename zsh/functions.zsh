@@ -38,26 +38,20 @@ db64 () {
 }
 
 switch_gcp () {
-    if [ -z $1 ]; then
-        echo "No profile name passed."
+    local profile=${1:-}
+    if [[ $# != 1 || ! $profile =~ '^[a-z][a-z0-9-]*$' ]]; then
+        print -u2 -- "Usage: switch_gcp <profile> (lowercase letters, digits and hyphens, starting with a letter)"
         return 1
     fi
 
-    GCP_CRED_HOME=$HOME/.gcloud_credentials
-    GCP_CRED_FILE=$GCP_CRED_HOME/$1.json
-
-    if [ ! -f $GCP_CRED_FILE ]; then
-        echo "Profile " $1 "not found."
+    local credentials="$HOME/.gcloud_credentials/$profile.json"
+    if [[ ! -f $credentials || ! -r $credentials ]]; then
+        print -u2 -- "switch_gcp: cannot read credentials for '$profile'"
         return 1
     fi
 
-    if ! gcloud config configurations describe $1; then
-        echo "Profie " $1 "not configured in gcloud."
-        return 1
-    fi
-
-    export GOOGLE_CREDENTIALS=$GCP_CRED_FILE
-    gcloud config configurations activate $1
+    gcloud config configurations activate "$profile" || return
+    export GOOGLE_CREDENTIALS="$credentials"
 }
 
 pss () {
